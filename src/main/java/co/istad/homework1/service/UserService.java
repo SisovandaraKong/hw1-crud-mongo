@@ -13,4 +13,5 @@ public interface UserService {
     UserResponse createUser(UserRequest userRequest);
     UserResponse updateUserById(String id, UserRequestUpdate userRequestUpdate);
     BasedMessage deleteUserById(String id);
+    BasedMessage deleteHardUserById(String id);
 }

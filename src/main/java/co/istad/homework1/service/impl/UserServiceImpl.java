@@ -61,7 +61,6 @@ public class UserServiceImpl implements UserService {
         return userMapper.toUserResponse(user);
     }
 
-    @Transactional
     @Override
     public BasedMessage deleteUserById(String id) {
         User user = userRepository.findById(id)
@@ -69,5 +68,13 @@ public class UserServiceImpl implements UserService {
         user.setIsDeleted(true);
         userRepository.save(user);
         return new BasedMessage("User deleted successfully");
+    }
+
+    @Override
+    public BasedMessage deleteHardUserById(String id) {
+        User user = userRepository.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "User not found"));
+        userRepository.deleteById(id);
+        return new BasedMessage("User permanently deleted successfully");
     }
 }

@@ -45,4 +45,9 @@ public class UserController {
         return new ResponseEntity<>(userService.deleteUserById(id), HttpStatus.OK);
     }
 
+    @DeleteMapping("/hard-delete/{id}")
+    public ResponseEntity<?> deleteHardUserById(@PathVariable String id) {
+        return new ResponseEntity<>(userService.deleteHardUserById(id), HttpStatus.OK);
+    }
+
 }
