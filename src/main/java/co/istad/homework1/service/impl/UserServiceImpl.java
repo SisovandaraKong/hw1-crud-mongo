@@ -2,13 +2,19 @@ package co.istad.homework1.service.impl;
 
 import co.istad.homework1.base.BasedMessage;
 import co.istad.homework1.domain.User;
+import co.istad.homework1.dto.FilterDto;
 import co.istad.homework1.dto.UserRequest;
 import co.istad.homework1.dto.UserRequestUpdate;
 import co.istad.homework1.dto.UserResponse;
+import co.istad.homework1.filter.FilteringFactory;
 import co.istad.homework1.mapper.UserMapper;
 import co.istad.homework1.repository.UserRepository;
 import co.istad.homework1.service.UserService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -23,12 +29,23 @@ public class UserServiceImpl implements UserService {
     private final UserMapper userMapper;
 
     @Override
-    public List<UserResponse> getAllUsers() {
-        List<User> users = userRepository.findAll();
-        return users.stream()
-                .filter(user -> !user.getIsDeleted())
-                .map(userMapper::toUserResponse)
-                .toList();
+    public Page<UserResponse> findAll(int page, int size) {
+        Sort sort = Sort.by(Sort.Direction.ASC, "name");
+        Pageable pageable = PageRequest.of(page, size, sort);
+
+        Page<User> users = userRepository.findAll(pageable);
+
+        return users.map(userMapper::toUserResponse);
+    }
+
+    @Override
+    public Page<UserResponse> filter(FilterDto filter, int page, int size) {
+        Sort sort = Sort.by(Sort.Direction.ASC, "name");
+        Pageable pageable = PageRequest.of(page, size, sort);
+
+        Page<User> filteredCourses = userRepository.findAllWithFilter(User.class,
+                FilteringFactory.parseFromParams(filter.filter(), User.class), pageable);
+        return filteredCourses.map(userMapper::toUserResponse);
     }
 
     @Override
@@ -38,6 +55,7 @@ public class UserServiceImpl implements UserService {
         return userMapper.
                 toUserResponse(user);
     }
+
 
     @Override
     public UserResponse createUser(UserRequest userRequest) {

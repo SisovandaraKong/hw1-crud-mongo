@@ -5,5 +5,5 @@ spring:
     host: localhost:27168
     username: istad
     password: qwerqwer
-    database: hw_one_db
+    database: daradb
     authentication-database: admin

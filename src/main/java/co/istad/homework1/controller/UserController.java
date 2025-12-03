@@ -1,10 +1,13 @@
 package co.istad.homework1.controller;
 
+import co.istad.homework1.dto.FilterDto;
 import co.istad.homework1.dto.UserRequest;
 import co.istad.homework1.dto.UserRequestUpdate;
+import co.istad.homework1.dto.UserResponse;
 import co.istad.homework1.service.UserService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -18,10 +21,19 @@ public class UserController {
     private final UserService userService;
 
     @GetMapping
-    public ResponseEntity<?> getAllUsers() {
-        return new ResponseEntity<>(Map.of(
-                "users", userService.getAllUsers()
-        ),HttpStatus.OK);
+    @ResponseStatus(HttpStatus.OK)
+    public Page<UserResponse> findAll(@RequestParam(required = false, defaultValue = "0") int page
+            , @RequestParam(required = false, defaultValue = "25") int size) {
+        return userService.findAll(page, size);
+    }
+
+
+    @PostMapping("/filter")
+    Page<UserResponse> filter(@RequestBody FilterDto filter,
+                              @RequestParam(defaultValue = "0") int page,
+                              @RequestParam(defaultValue = "25") int size) {
+
+        return userService.filter(filter, page, size);
     }
 
     @GetMapping("{id}")
@@ -49,5 +61,6 @@ public class UserController {
     public ResponseEntity<?> deleteHardUserById(@PathVariable String id) {
         return new ResponseEntity<>(userService.deleteHardUserById(id), HttpStatus.OK);
     }
+
 
 }
